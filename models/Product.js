@@ -1,4 +1,4 @@
-//import { Schema, model } = require('mongoose');
+import { Schema, model } = require('mongoose');
 
 // Define a productSchema
 const productSchema = new Schema ({
@@ -16,7 +16,7 @@ const productSchema = new Schema ({
     price: {
         type: Number,
         required: true,
-        min: [1]
+        min: [0.01, 'Price must be greater than 0']
     },
     // category: String, required
     category: {
@@ -30,10 +30,7 @@ const productSchema = new Schema ({
     },
     // tags: An Array of Strings.
     tags: {
-        type: Array,
-        items: {
-            type: String
-        }
+        type: [String]
     },
     // createdAt: Date, defaults to the current date and time.
     createdAt: {
@@ -45,3 +42,5 @@ const productSchema = new Schema ({
 
 // Compile this schema into a model named Product and export it.
 const Product = model('Product', productSchema)
+
+module.exports = Product;
