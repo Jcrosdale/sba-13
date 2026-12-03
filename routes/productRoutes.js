@@ -41,27 +41,47 @@ router.get('/:id', async (req, res) => {
 })
 
 // PUT /api/products/:id (Update a Product)
-router.put('/api/products/:id', async(req, res) => {
+router.put('/:id', async(req, res) => {
     try {
         // Updates a product by its _id with the data from req.body.
         // Responds with the updated product data (use the { new: true } option).
-        const products = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        const products = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+
+        if (!products) {
+            return res.status(404).json({
+                message: 'Product not found.'
+            });
+        }
+
+        res.json(products);
     } catch(err) {
         // If no product is found to update, responds with a 404 status code.
-        res.status(404).json(err);
+        res.status(404).json({
+            message: 'Unable to update product.',
+            error: err.message
+        });
     }
-})
+});
 
 // DELETE /api/products/:id (Delete a Product)
-router.delete('/api/products/:id', async(req, res) => {
+router.delete('/:id', async(req, res) => {
     try {
         // Deletes a product by its _id.
-        const products = await Note.findByIdAndDelete(req.params.id);
+        const products = await Product.findByIdAndDelete(req.params.id);
+
+        if (!products) {
+            return res.status(404).json({
+                message: 'Product not found.'
+            });
+        }
         // If successful, responds with a success message.
         res.json({ message: 'Product successfully deleted.' });
     } catch(err) {
         // If no product is found to delete, responds with a 404 status code.
-        res.status(404).json(err);
+        res.status(404).json({
+            message: 'Unable to delete product.',
+            error: err.message
+        });
     }
 })
 
