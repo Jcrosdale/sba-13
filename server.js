@@ -1,12 +1,30 @@
-import express from 'express';
-import { MongoClient } from 'mongodb';
-import 'dotenv/config';
+require('dotenv').config();
+
+const express = require('express');
+const connect = require('./config/connection');
+const productRoutes = require('./routes/productRoutes');
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
-const uri = process.env.MONGO_URI
-const client = new MongoClient(uri);
+// Middleware
+app.use(express.json());
+
+// Routes
+app.use('/api/products', productRoutes);
 
 // Start the server
-app.listen(port, () => console.log('Server running on http://localhost:' + port))
+const startServer = async () => {
+    try { 
+        await connect();
+
+        app.listen(port, () => {
+            console.log('Server running on http://localhost:' + port)
+    });
+    } catch (err) {
+        console.error('Failed to start server:', err.message);
+    }
+};
+
+startServer();
+
