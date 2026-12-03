@@ -1,14 +1,13 @@
 const router = require('express').Router();
-const { Product } = require('../../models');
+const Product = require('../models/Product');
 
 // POST /api/products (Create a product)
-router.post('/api/products', async (req, res) => {
+router.post('/', async (req, res) => {
     try {
         // Creates a new product based on the req.body.
         const product = await Product.create(req.body);
-        const token = signToken(product);
         // Responds with the newly created product and a 201 status code.
-        res.status(201).json({ token, product });
+        res.status(201).json(product);
     } catch (err) {
         // If validation fails, it should return a 400 status code with a descriptive error message.
         res.status(400).json({
@@ -20,15 +19,24 @@ router.post('/api/products', async (req, res) => {
 });
 
 // GET /api/products/:id (Read a Single Product)
-router.get('/api/products/:id', async (req, res) => {
+router.get('/:id', async (req, res) => {
     try {
         // Retrieves a single product by its _id
         const products = await Product.findById(req.params.id);
+
+        if (!product) {
+            return res.status(404).json({
+                message: 'Product not found.'
+            });
+        }
         // If the product is found, responds with the product object.
         res.json(products);
     } catch (err) {
         // If no product is found, responds with a 404 status code.
-        res.status(404).json(err);
+        res.status(404).json({
+            message: 'Invalid product ID.',
+            error: err.message
+        });
     }
 })
 
